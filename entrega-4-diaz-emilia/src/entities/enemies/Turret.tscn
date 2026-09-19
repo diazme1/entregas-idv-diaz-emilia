@@ -1,0 +1,164 @@
+[gd_scene format=3 uid="uid://bd5hj26cc16d2"]
+
+[ext_resource type="Script" uid="uid://mvifnud8nrv3" path="res://src/entities/enemies/Turret.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://22mlxu8p1pyp" path="res://src/entities/enemies/TurretProjectile.tscn" id="3"]
+[ext_resource type="Texture2D" uid="uid://cvy38xjo8lmsg" path="res://assets/textures/enemies/golem/Golem_IdleA.png" id="3_chgy7"]
+[ext_resource type="Texture2D" uid="uid://3a1qy8iqfgr5" path="res://assets/textures/enemies/golem/Golem_DeathB.png" id="4_death"]
+[ext_resource type="Script" uid="uid://biif72o373js7" path="res://src/entities/enemies/DetectionArea.gd" id="4"]
+[ext_resource type="Texture2D" uid="uid://bctnrl3hx26n" path="res://assets/textures/green_circle.png" id="5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aag6v"]
+atlas = ExtResource("3_chgy7")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6wtxx"]
+atlas = ExtResource("3_chgy7")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tcn5k"]
+atlas = ExtResource("3_chgy7")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jnkdk"]
+atlas = ExtResource("3_chgy7")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_0"]
+atlas = ExtResource("4_death")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_1"]
+atlas = ExtResource("4_death")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_2"]
+atlas = ExtResource("4_death")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_3"]
+atlas = ExtResource("4_death")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_4"]
+atlas = ExtResource("4_death")
+region = Rect2(0, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_5"]
+atlas = ExtResource("4_death")
+region = Rect2(64, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_6"]
+atlas = ExtResource("4_death")
+region = Rect2(128, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_7"]
+atlas = ExtResource("4_death")
+region = Rect2(192, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death_8"]
+atlas = ExtResource("4_death")
+region = Rect2(0, 128, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_8w0r3"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death_8")
+}],
+"loop": false,
+"name": &"die",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aag6v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6wtxx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tcn5k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jnkdk")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="1"]
+size = Vector2(21, 25)
+
+[sub_resource type="CircleShape2D" id="2"]
+radius = 157.20369
+
+[node name="Turret" type="StaticBody2D" unique_id=894208907]
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("2")
+projectile_scene = ExtResource("3")
+
+[node name="FireTimer" type="Timer" parent="." unique_id=405600884]
+one_shot = true
+
+[node name="FirePosition" type="Marker2D" parent="." unique_id=779624896]
+position = Vector2(0, -30.0339)
+
+[node name="Body" type="AnimatedSprite2D" parent="." unique_id=429497448]
+texture_filter = 1
+position = Vector2(0, -16)
+sprite_frames = SubResource("SpriteFrames_8w0r3")
+animation = &"idle"
+frame = 2
+frame_progress = 0.2438276
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1009879883]
+position = Vector2(0.5, -12.5)
+shape = SubResource("1")
+
+[node name="RayCast2D" type="RayCast2D" parent="." unique_id=1316399744]
+position = Vector2(0.0428963, -30.0659)
+target_position = Vector2(0, 0)
+collision_mask = 3
+
+[node name="DetectionArea" type="Area2D" parent="." unique_id=561491751]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4")
+
+[node name="GreenCircle" type="Sprite2D" parent="DetectionArea" unique_id=1390958485]
+modulate = Color(1, 1, 1, 0.301961)
+position = Vector2(-1.0967255e-05, 0.5000068)
+scale = Vector2(0.63333327, 0.6283333)
+texture = ExtResource("5")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=186759588]
+shape = SubResource("2")
+
+[connection signal="body_entered" from="DetectionArea" to="." method="_on_detection_area_body_entered"]
+[connection signal="body_exited" from="DetectionArea" to="." method="_on_detection_area_body_exited"]

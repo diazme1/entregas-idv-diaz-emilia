@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://dnl107pupmqic"]
+
+[ext_resource type="PackedScene" uid="uid://cgadr55reetnl" path="res://src/entities/Projectile.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://c0dtic4faccuo" path="res://assets/textures/fx/bolt/bolt1.png" id="2_bolt1"]
+[ext_resource type="Texture2D" uid="uid://byb8a46xw8hvo" path="res://assets/textures/fx/bolt/bolt2.png" id="3_bolt2"]
+[ext_resource type="Texture2D" uid="uid://cumdu64mhxypv" path="res://assets/textures/fx/bolt/bolt3.png" id="4_bolt3"]
+[ext_resource type="Texture2D" uid="uid://biquvrchicyrk" path="res://assets/textures/fx/bolt/bolt4.png" id="5_bolt4"]
+[ext_resource type="Texture2D" uid="uid://cokri4j5h5d8n" path="res://assets/textures/fx/hits/hits-1/hits-1-1.png" id="6_hit1"]
+[ext_resource type="Texture2D" uid="uid://coiny42y5para" path="res://assets/textures/fx/hits/hits-1/hits-1-2.png" id="7_hit2"]
+[ext_resource type="Texture2D" uid="uid://78jdyuvrowvu" path="res://assets/textures/fx/hits/hits-1/hits-1-3.png" id="8_hit3"]
+[ext_resource type="Texture2D" uid="uid://d4ber3bt1hnv1" path="res://assets/textures/fx/hits/hits-1/hits-1-4.png" id="9_hit4"]
+[ext_resource type="Texture2D" uid="uid://xc4gj0bdx5nn" path="res://assets/textures/fx/hits/hits-1/hits-1-5.png" id="10_hit5"]
+
+[sub_resource type="Animation" id="Animation_fire_loop"]
+resource_name = "fire_loop"
+length = 0.4
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("2_bolt1"), ExtResource("3_bolt2"), ExtResource("4_bolt3"), ExtResource("5_bolt4")]
+}
+
+[sub_resource type="Animation" id="Animation_fire_start"]
+resource_name = "fire_start"
+length = 0.05
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("2_bolt1")]
+}
+
+[sub_resource type="Animation" id="Animation_hit"]
+resource_name = "hit"
+length = 0.25
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.15, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("6_hit1"), ExtResource("7_hit2"), ExtResource("8_hit3"), ExtResource("9_hit4"), ExtResource("10_hit5")]
+}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.25),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_remove"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_proj"]
+_data = {
+&"fire_loop": SubResource("Animation_fire_loop"),
+&"fire_start": SubResource("Animation_fire_start"),
+&"hit": SubResource("Animation_hit")
+}
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 3.0
+
+[node name="PlayerProjectile" unique_id=1828481902 instance=ExtResource("1")]
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="0" unique_id=1675191783]
+texture_filter = 1
+scale = Vector2(0.25, 0.3125)
+texture = ExtResource("2_bolt1")
+
+[node name="ProjectileAnimations" parent="." index="2"]
+libraries/ = SubResource("AnimationLibrary_proj")
+
+[node name="Hitbox" parent="." index="3"]
+collision_mask = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" index="0" unique_id=882280306]
+shape = SubResource("1")

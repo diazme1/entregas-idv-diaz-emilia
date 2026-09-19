@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://22mlxu8p1pyp"]
+
+[ext_resource type="PackedScene" uid="uid://cgadr55reetnl" path="res://src/entities/Projectile.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://bb3lldpignhov" path="res://assets/textures/fx/pulse/pulse1.png" id="2_pulse1"]
+[ext_resource type="Texture2D" uid="uid://blrb0vqrusqxd" path="res://assets/textures/fx/pulse/pulse2.png" id="3_pulse2"]
+[ext_resource type="Texture2D" uid="uid://ctesouogjqhmw" path="res://assets/textures/fx/pulse/pulse3.png" id="4_pulse3"]
+[ext_resource type="Texture2D" uid="uid://vy3sqeu5oc0c" path="res://assets/textures/fx/pulse/pulse4.png" id="5_pulse4"]
+[ext_resource type="Texture2D" uid="uid://btsxdrojplvnw" path="res://assets/textures/fx/hits/hits-2/hits-2-1.png" id="6_hit1"]
+[ext_resource type="Texture2D" uid="uid://kl6cvmbsxm4n" path="res://assets/textures/fx/hits/hits-2/hits-2-2.png" id="7_hit2"]
+[ext_resource type="Texture2D" uid="uid://cw8wuwrmd2jgy" path="res://assets/textures/fx/hits/hits-2/hits-2-3.png" id="8_hit3"]
+[ext_resource type="Texture2D" uid="uid://buy3j7kbg1u8q" path="res://assets/textures/fx/hits/hits-2/hits-2-4.png" id="9_hit4"]
+[ext_resource type="Texture2D" uid="uid://b12kauwqjad4t" path="res://assets/textures/fx/hits/hits-2/hits-2-5.png" id="10_hit5"]
+[ext_resource type="Texture2D" uid="uid://dcpvtydxk0s3t" path="res://assets/textures/fx/hits/hits-2/hits-2-6.png" id="11_hit6"]
+[ext_resource type="Texture2D" uid="uid://bs0m6yk1dvj37" path="res://assets/textures/fx/hits/hits-2/hits-2-7.png" id="12_hit7"]
+
+[sub_resource type="Animation" id="Animation_fire_loop"]
+resource_name = "fire_loop"
+length = 0.4
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("2_pulse1"), ExtResource("3_pulse2"), ExtResource("4_pulse3"), ExtResource("5_pulse4")]
+}
+
+[sub_resource type="Animation" id="Animation_fire_start"]
+resource_name = "fire_start"
+length = 0.05
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("2_pulse1")]
+}
+
+[sub_resource type="Animation" id="Animation_hit"]
+resource_name = "hit"
+length = 0.35
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("6_hit1"), ExtResource("7_hit2"), ExtResource("8_hit3"), ExtResource("9_hit4"), ExtResource("10_hit5"), ExtResource("11_hit6"), ExtResource("12_hit7")]
+}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.35),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_remove"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_proj"]
+_data = {
+&"fire_loop": SubResource("Animation_fire_loop"),
+&"fire_start": SubResource("Animation_fire_start"),
+&"hit": SubResource("Animation_hit")
+}
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 3.0
+
+[node name="TurretProjectile" unique_id=892292239 instance=ExtResource("1")]
+VELOCITY = 400.0
+
+[node name="LifetimeTimer" parent="." index="0"]
+wait_time = 3.0
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="1" unique_id=785625388]
+texture_filter = 1
+position = Vector2(2.9802322e-08, 0)
+scale = Vector2(0.23809524, 0.28125)
+texture = ExtResource("2_pulse1")
+
+[node name="ProjectileAnimations" parent="." index="2"]
+libraries/ = SubResource("AnimationLibrary_proj")
+
+[node name="Hitbox" parent="." index="3"]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" index="0" unique_id=528505656]
+shape = SubResource("1")
