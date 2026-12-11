@@ -119,8 +119,8 @@ script = ExtResource("14")
 max_offset_h = 100.0
 max_offset_y = -30.0
 offset_speed = 1.5
-min_zoom = Vector2(0.6, 0.6)
-max_zoom = Vector2(1, 1)
+min_zoom = Vector2(0.43, 0.43)
+max_zoom = Vector2(0.74, 0.74)
 zoom_speed = 1.0
 
 [node name="Enemies" type="Node2D" parent="Environment/Entities"]

@@ -34,7 +34,7 @@ func setup(character: Player, cannon: Node) -> void:
 	blade = Sprite2D.new()
 	blade.texture = SWORD
 	blade.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	blade.position = Vector2(7, 3)
+	blade.position = Vector2(9, -7)
 	blade.hide()
 	add_child(blade)
 
@@ -81,11 +81,11 @@ func _physics_process(delta: float) -> void:
 	staff.process_input()
 	if blade.visible:
 		var facing := signf(player.body_pivot.scale.x)
-		blade.position.x = 7.0 * facing
+		blade.position.x = 9.0 * facing
 		blade.flip_h = facing < 0.0
-		var resting_angle := -PI / 4.0 if facing > 0.0 else -3.0 * PI / 4.0
+		var resting_angle := -PI / 2.0
 		blade.rotation = (slash_angle - resting_angle) if slash_time > 0.0 else 0.0
-		blade.position.y = -2.0 if slash_time > 0.0 else 3.0
+		blade.position.y = -6.0 if slash_time > 0.0 else -7.0
 	if cooldown > 0:
 		return
 	for attack_id in ATTACKS.size():

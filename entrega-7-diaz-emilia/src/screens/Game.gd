@@ -1,5 +1,8 @@
 extends Node
 
+const PixelTitle := preload("res://src/screens/PixelTitle.gd")
+const Meter := preload("res://src/screens/Meter.gd")
+const Heart := preload("res://src/screens/Vitality.gd")
 const Vista := preload("res://src/screens/MenuVista.gd")
 const STAFF := preload("res://assets/textures/player/staff.png")
 const SWORD := preload("res://assets/textures/player/hoja_umbral.png")
@@ -29,6 +32,7 @@ var menu: VBoxContainer
 var vista: Control
 var center: CenterContainer
 var backdrop: ColorRect
+var heart: Control
 var health_bar: ProgressBar
 var mana_bar: ProgressBar
 var stamina_bar: ProgressBar
@@ -45,16 +49,24 @@ func _ready() -> void:
 
 	hud = PanelContainer.new()
 	hud.position = Vector2(10, 9)
-	hud.add_theme_stylebox_override(&"panel", _style(Color("#2b2031ee"), 9, 5))
+	hud.add_theme_stylebox_override(&"panel", _style(Color("#292232ed"), 8, 6))
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	interface.add_child(hud)
 
+	var layout := HBoxContainer.new()
+	layout.add_theme_constant_override(&"separation", 7)
+	hud.add_child(layout)
+	heart = Heart.new()
+	heart.custom_minimum_size = Vector2(26, 24)
+	heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layout.add_child(heart)
+
 	var readout := VBoxContainer.new()
 	readout.add_theme_constant_override(&"separation", 3)
-	hud.add_child(readout)
-	health_bar = _stat(readout, "Salud", Color("#ec7672"), 10.0)
-	mana_bar = _stat(readout, "Maná", Color("#77b7da"), 12.0)
-	stamina_bar = _stat(readout, "Energía", Color("#92c99c"), 12.0)
+	layout.add_child(readout)
+	health_bar = _stat(readout, "Salud", Color("#ed7770"), 10.0)
+	mana_bar = _stat(readout, "Maná", Color("#79beb9"), 12.0)
+	stamina_bar = _stat(readout, "Energía", Color("#ebad65"), 12.0)
 
 	var equipment := HBoxContainer.new()
 	equipment.add_theme_constant_override(&"separation", 5)
@@ -115,18 +127,15 @@ func _stat(parent: VBoxContainer, title: String, color: Color, maximum: float) -
 	row.add_theme_constant_override(&"separation", 7)
 	var caption := _label(title, 9)
 	caption.custom_minimum_size.x = 37
-	var meter := ProgressBar.new()
+	var meter := Meter.new()
+	meter.tone = color
 	meter.show_percentage = false
-	meter.custom_minimum_size = Vector2(65, 5)
+	meter.custom_minimum_size = Vector2(82, 8)
 	meter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	meter.max_value = maximum
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	fill.set_corner_radius_all(1)
-	var track := fill.duplicate() as StyleBoxFlat
-	track.bg_color = Color("#4c394b")
-	meter.add_theme_stylebox_override(&"fill", fill)
-	meter.add_theme_stylebox_override(&"background", track)
+	var empty := StyleBoxEmpty.new()
+	meter.add_theme_stylebox_override(&"fill", empty)
+	meter.add_theme_stylebox_override(&"background", empty)
 	parent.add_child(row)
 	row.add_child(caption)
 	row.add_child(meter)
@@ -145,13 +154,18 @@ func _dialog(title: String, description: String) -> void:
 	menu = VBoxContainer.new()
 	menu.add_theme_constant_override(&"separation", 6)
 	panel.add_child(menu)
-	var heading := _label(title, 24 if front else 20)
-	var weight := FontVariation.new()
-	weight.base_font = ThemeDB.fallback_font
-	weight.variation_embolden = 0.8
-	heading.add_theme_font_override(&"font", weight)
-	heading.add_theme_color_override(&"font_color", ACCENT)
-	menu.add_child(heading)
+	if front:
+		var heading := PixelTitle.new()
+		heading.text = title.to_upper()
+		menu.add_child(heading)
+	else:
+		var heading := _label(title, 20)
+		var weight := FontVariation.new()
+		weight.base_font = ThemeDB.fallback_font
+		weight.variation_embolden = 0.8
+		heading.add_theme_font_override(&"font", weight)
+		heading.add_theme_color_override(&"font_color", ACCENT)
+		menu.add_child(heading)
 	menu.add_child(_label(description, 12))
 	overlay.show()
 
@@ -207,6 +221,7 @@ func _remove_level() -> void:
 func _show_health(current: int, maximum: int) -> void:
 	health_bar.max_value = maximum
 	health_bar.value = current
+	heart.fraction = health_bar.ratio
 
 
 func _show_equipment(weapon: String, mana: float, stamina: float) -> void:

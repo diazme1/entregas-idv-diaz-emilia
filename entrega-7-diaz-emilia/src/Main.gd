@@ -1,5 +1,6 @@
 extends Node
 
+const Temple := preload("res://src/environment/TempleBackdrop.gd")
 const Pickup := preload("res://src/entities/player/weapons/Pickup.gd")
 
 @onready var player: Player = $Environment/Entities/Player
@@ -7,6 +8,9 @@ const Pickup := preload("res://src/entities/player/weapons/Pickup.gd")
 @onready var enemies: Node2D = $Environment/Entities/Enemies
 
 func _ready() -> void:
+	var hall := Temple.new()
+	hall.z_index = -2
+	$Environment.add_child(hall)
 	var music := AudioStreamPlayer.new()
 	var stream := preload("res://assets/audio/ruinas.wav").duplicate() as AudioStreamWAV
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -26,8 +30,8 @@ var second_wave := false
 func _physics_process(_delta: float) -> void:
 	if not pickups_placed:
 		pickups_placed = true
-		_place_pickup.call_deferred(0, -25.0)
-		_place_pickup.call_deferred(1, 340.0)
+		_place_pickup.call_deferred(0, 340.0)
+		_place_pickup.call_deferred(1, -21.0)
 	if player.dead:
 		return
 	if player.global_position.x > 450.0 and not first_wave:
