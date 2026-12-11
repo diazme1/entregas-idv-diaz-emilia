@@ -202,7 +202,7 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_kuqvp")
 theme_override_styles/disabled_mirrored = SubResource("StyleBoxFlat_kuqvp")
 theme_override_styles/focus = SubResource("StyleBoxFlat_80nc3")
 theme_override_font_sizes/font_size = 10
-text = "Menú principal"
+text = "Volver al inicio"
 
 [connection signal="pressed" from="Panel/VBoxContainer/ResumeButton" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="Panel/VBoxContainer/OptionsButton" to="." method="_on_options_button_pressed"]

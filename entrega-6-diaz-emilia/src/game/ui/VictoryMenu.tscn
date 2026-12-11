@@ -120,7 +120,7 @@ offset_left = 10.0
 offset_top = 17.0
 offset_right = -10.0
 offset_bottom = 38.0
-text = "¡Nivel superado!"
+text = "Nivel superado"
 label_settings = SubResource("LabelSettings_efyqv")
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -166,7 +166,7 @@ theme_override_styles/hover_pressed_mirrored = SubResource("StyleBoxFlat_asila")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_3tgg5")
 theme_override_styles/disabled_mirrored = SubResource("StyleBoxFlat_3tgg5")
 theme_override_styles/focus = SubResource("StyleBoxFlat_pft2s")
-text = "Menú principal"
+text = "Volver al inicio"
 
 [connection signal="pressed" from="Panel/VBoxContainer/NextButton" to="." method="_on_next_button_pressed"]
 [connection signal="pressed" from="Panel/VBoxContainer/ReturnButton" to="." method="_on_return_button_pressed"]
