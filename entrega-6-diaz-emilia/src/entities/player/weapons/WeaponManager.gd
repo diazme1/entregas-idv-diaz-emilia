@@ -3,6 +3,7 @@ extends Node2D
 signal changed(weapon: String, mana: float, stamina: float)
 signal attacked
 
+const SWORD := preload("res://assets/textures/player/hoja_umbral.png")
 const WEAPONS := ["Bastón", "Espada"]
 const ATTACKS := [&"fire_weapon", &"alternate_attack", &"special_attack"]
 const MANA_COST := [2.0, 3.0, 6.0]
@@ -10,6 +11,7 @@ const STAMINA_COST := [2.0, 4.0, 7.0]
 
 var player: Player
 var staff: Node
+var blade: Sprite2D
 var owned: Array[int] = []
 var selected := -1
 var mana := 12.0
@@ -29,6 +31,12 @@ func setup(character: Player, cannon: Node) -> void:
 	staff.hide()
 	position = Vector2(0, -9)
 	z_index = 3
+	blade = Sprite2D.new()
+	blade.texture = SWORD
+	blade.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	blade.position = Vector2(7, 3)
+	blade.hide()
+	add_child(blade)
 
 
 func unlock(weapon_id: int) -> void:
@@ -41,6 +49,7 @@ func unlock(weapon_id: int) -> void:
 func _select(index: int) -> void:
 	selected = posmod(index, owned.size())
 	staff.visible = owned[selected] == 0
+	blade.visible = owned[selected] == 1
 	_report()
 
 
@@ -70,6 +79,13 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_just_pressed(&"weapon_prev"):
 		_select(selected - 1)
 	staff.process_input()
+	if blade.visible:
+		var facing := signf(player.body_pivot.scale.x)
+		blade.position.x = 7.0 * facing
+		blade.flip_h = facing < 0.0
+		var resting_angle := -PI / 4.0 if facing > 0.0 else -3.0 * PI / 4.0
+		blade.rotation = (slash_angle - resting_angle) if slash_time > 0.0 else 0.0
+		blade.position.y = -2.0 if slash_time > 0.0 else 3.0
 	if cooldown > 0:
 		return
 	for attack_id in ATTACKS.size():

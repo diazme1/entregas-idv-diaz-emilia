@@ -445,7 +445,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("73")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"go_normal",
 "speed": 10.0
 }, {

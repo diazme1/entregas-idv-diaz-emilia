@@ -1,5 +1,6 @@
 extends Area2D
 
+const SWORD := preload("res://assets/textures/player/hoja_umbral.png")
 const STAFF := preload("res://assets/textures/player/staff.png")
 
 var weapon_id := 0
@@ -31,10 +32,11 @@ func _picked(body: Node2D) -> void:
 
 func _draw() -> void:
 	var point := Vector2(0, sin(elapsed * 3.2) * 3)
-	draw_circle(point, 11, Color(0.08, 0.14, 0.21, 0.85))
-	draw_arc(point, 11, 0, TAU, 24, Color("#86e0c6"), 1, true)
-	if weapon_id == 0:
-		draw_texture_rect(STAFF, Rect2(point - Vector2(8, 8), Vector2(16, 16)), false)
-	else:
-		draw_line(point + Vector2(-5, 5), point + Vector2(6, -6), Color("#fff1c1"), 3)
-		draw_line(point + Vector2(-6, 1), point + Vector2(-1, 6), Color("#86e0c6"), 2)
+	var rune := Color("#efba77") if weapon_id == 0 else Color("#83d6ca")
+	var base := Vector2(0, 12)
+	draw_rect(Rect2(base - Vector2(10, 0), Vector2(20, 5)), Color("#231a2b"))
+	draw_rect(Rect2(base - Vector2(7, 2), Vector2(14, 2)), rune)
+	draw_circle(point, 10, Color(0.11, 0.075, 0.14, 0.88))
+	draw_arc(point, 11, 0, TAU, 24, rune, 1, true)
+	var icon := STAFF if weapon_id == 0 else SWORD
+	draw_texture_rect(icon, Rect2(point - Vector2(8, 8), Vector2(16, 16)), false)

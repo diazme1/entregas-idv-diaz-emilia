@@ -1,5 +1,8 @@
 extends Node
 
+const Vista := preload("res://src/screens/MenuVista.gd")
+const STAFF := preload("res://assets/textures/player/staff.png")
+const SWORD := preload("res://assets/textures/player/hoja_umbral.png")
 const LEVEL := preload("res://src/Main.tscn")
 const SETTINGS_PATH := "user://opciones.cfg"
 const EDITABLE_ACTIONS := {
@@ -11,9 +14,9 @@ const EDITABLE_ACTIONS := {
 	&"weapon_next": "Arma siguiente",
 	&"weapon_prev": "Arma anterior",
 }
-const INK := Color("#14192a")
-const TEXT := Color("#f7f2df")
-const ACCENT := Color("#b7e6d3")
+const INK := Color("#281e31")
+const TEXT := Color("#fff0d8")
+const ACCENT := Color("#ffd392")
 
 var settings := ConfigFile.new()
 var binding_button: Button
@@ -23,10 +26,14 @@ var hud: PanelContainer
 var overlay: Control
 var panel: PanelContainer
 var menu: VBoxContainer
-var health: Label
+var vista: Control
+var center: CenterContainer
+var backdrop: ColorRect
 var health_bar: ProgressBar
-var supplies: Label
-var objective: Label
+var mana_bar: ProgressBar
+var stamina_bar: ProgressBar
+var weapon_icon: TextureRect
+var equipment_label: Label
 var screen := &"main"
 var options_return := &"main"
 
@@ -37,42 +44,46 @@ func _ready() -> void:
 	add_child(interface)
 
 	hud = PanelContainer.new()
-	hud.position = Vector2(12, 10)
-	hud.add_theme_stylebox_override(&"panel", _style(INK))
+	hud.position = Vector2(10, 9)
+	hud.add_theme_stylebox_override(&"panel", _style(Color("#2b2031ee"), 9, 5))
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	interface.add_child(hud)
 
 	var readout := VBoxContainer.new()
+	readout.add_theme_constant_override(&"separation", 3)
 	hud.add_child(readout)
-	health = _label("", 13)
-	supplies = _label("", 11)
-	objective = _label("Buscá el portal  ·  Esc para pausar", 11)
-	readout.add_child(health)
-	health_bar = ProgressBar.new()
-	health_bar.show_percentage = false
-	health_bar.custom_minimum_size = Vector2(144, 5)
-	var bar_fill := StyleBoxFlat.new()
-	bar_fill.bg_color = Color("#569e8b")
-	bar_fill.set_corner_radius_all(2)
-	var bar_back := bar_fill.duplicate() as StyleBoxFlat
-	bar_back.bg_color = Color("#263043")
-	health_bar.add_theme_stylebox_override(&"fill", bar_fill)
-	health_bar.add_theme_stylebox_override(&"background", bar_back)
-	readout.add_child(health_bar)
-	readout.add_child(supplies)
-	readout.add_child(objective)
+	health_bar = _stat(readout, "Salud", Color("#ec7672"), 10.0)
+	mana_bar = _stat(readout, "Maná", Color("#77b7da"), 12.0)
+	stamina_bar = _stat(readout, "Energía", Color("#92c99c"), 12.0)
+
+	var equipment := HBoxContainer.new()
+	equipment.add_theme_constant_override(&"separation", 5)
+	readout.add_child(equipment)
+	weapon_icon = TextureRect.new()
+	weapon_icon.custom_minimum_size = Vector2(13, 13)
+	weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	weapon_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	equipment.add_child(weapon_icon)
+	equipment_label = _label("", 10)
+	equipment.add_child(equipment_label)
 
 	overlay = Control.new()
 	interface.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var backdrop := ColorRect.new()
-	backdrop.color = Color(0.04, 0.06, 0.12, 0.77)
+	vista = Vista.new()
+	overlay.add_child(vista)
+	vista.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	backdrop = ColorRect.new()
+	backdrop.color = Color(0.12, 0.07, 0.16, 0.70)
 	overlay.add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
+	center = CenterContainer.new()
 	overlay.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel = PanelContainer.new()
-	panel.custom_minimum_size.x = 286
+	panel.custom_minimum_size.x = 258
 	panel.add_theme_stylebox_override(&"panel", _style(INK))
 	center.add_child(panel)
 	_show_main()
@@ -86,27 +97,59 @@ func _label(content: String, font_size: int) -> Label:
 	return label
 
 
-func _style(fill: Color) -> StyleBoxFlat:
+func _style(fill: Color, horizontal: int = 14, vertical: int = 7) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
-	style.border_color = Color("#47665f")
+	style.border_color = Color("#a1776a")
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(5)
-	style.content_margin_left = 13
-	style.content_margin_right = 13
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
+	style.set_corner_radius_all(3)
+	style.content_margin_left = horizontal
+	style.content_margin_right = horizontal
+	style.content_margin_top = vertical
+	style.content_margin_bottom = vertical
 	return style
 
 
+func _stat(parent: VBoxContainer, title: String, color: Color, maximum: float) -> ProgressBar:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 7)
+	var caption := _label(title, 9)
+	caption.custom_minimum_size.x = 37
+	var meter := ProgressBar.new()
+	meter.show_percentage = false
+	meter.custom_minimum_size = Vector2(65, 5)
+	meter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	meter.max_value = maximum
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	fill.set_corner_radius_all(1)
+	var track := fill.duplicate() as StyleBoxFlat
+	track.bg_color = Color("#4c394b")
+	meter.add_theme_stylebox_override(&"fill", fill)
+	meter.add_theme_stylebox_override(&"background", track)
+	parent.add_child(row)
+	row.add_child(caption)
+	row.add_child(meter)
+	return meter
+
+
 func _dialog(title: String, description: String) -> void:
+	var front := screen == &"main"
+	vista.visible = front or (screen == &"options" and options_return == &"main")
+	backdrop.visible = not front
+	center.offset_left = 248.0 if front else 0.0
+	center.offset_right = -16.0 if front else 0.0
 	if is_instance_valid(menu):
 		panel.remove_child(menu)
 		menu.queue_free()
 	menu = VBoxContainer.new()
 	menu.add_theme_constant_override(&"separation", 6)
 	panel.add_child(menu)
-	var heading := _label(title, 22)
+	var heading := _label(title, 24 if front else 20)
+	var weight := FontVariation.new()
+	weight.base_font = ThemeDB.fallback_font
+	weight.variation_embolden = 0.8
+	heading.add_theme_font_override(&"font", weight)
 	heading.add_theme_color_override(&"font_color", ACCENT)
 	menu.add_child(heading)
 	menu.add_child(_label(description, 12))
@@ -118,8 +161,9 @@ func _button(caption: String, callback: Callable) -> void:
 	button.text = caption
 	button.custom_minimum_size.y = 26
 	button.add_theme_font_size_override(&"font_size", 13)
-	button.add_theme_stylebox_override(&"normal", _style(Color("#202d3e")))
-	button.add_theme_stylebox_override(&"hover", _style(Color("#30504f")))
+	button.add_theme_stylebox_override(&"normal", _style(Color("#483247"), 12, 5))
+	button.add_theme_stylebox_override(&"hover", _style(Color("#684656"), 12, 5))
+	button.add_theme_stylebox_override(&"pressed", _style(Color("#7a4f5c"), 12, 5))
 	button.pressed.connect(callback)
 	menu.add_child(button)
 
@@ -161,13 +205,16 @@ func _remove_level() -> void:
 
 
 func _show_health(current: int, maximum: int) -> void:
-	health.text = "Salud  %d / %d" % [current, maximum]
 	health_bar.max_value = maximum
 	health_bar.value = current
 
 
 func _show_equipment(weapon: String, mana: float, stamina: float) -> void:
-	supplies.text = "%s   ·   Maná %d   ·   Energía %d" % [weapon, ceili(mana), ceili(stamina)]
+	mana_bar.value = mana
+	stamina_bar.value = stamina
+	weapon_icon.texture = STAFF if weapon == "Bastón" else (SWORD if weapon == "Espada" else null)
+	weapon_icon.visible = weapon_icon.texture != null
+	equipment_label.text = weapon
 
 
 func _pause() -> void:
@@ -208,7 +255,7 @@ func _show_options(from: StringName) -> void:
 	keys.add_theme_constant_override(&"h_separation", 12)
 	keys.add_theme_constant_override(&"v_separation", 1)
 	var key_style := StyleBoxFlat.new()
-	key_style.bg_color = Color("#202d3e")
+	key_style.bg_color = Color("#483247")
 	key_style.set_corner_radius_all(3)
 	key_style.content_margin_top = 1
 	key_style.content_margin_bottom = 1

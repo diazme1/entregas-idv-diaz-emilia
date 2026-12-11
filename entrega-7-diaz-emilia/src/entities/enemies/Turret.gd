@@ -64,7 +64,9 @@ func _physics_process(delta: float) -> void:
 	if _sees_target():
 		path.clear()
 		velocity = Vector2.ZERO
-		body_anim.flip_h = target.global_position.x > global_position.x
+		body_anim.flip_h = target.global_position.x < global_position.x
+		if body_anim.animation == &"walk_alert":
+			_play_animation(&"idle_alert")
 		if fire_timer.is_stopped():
 			fire_timer.start()
 		return
@@ -73,16 +75,20 @@ func _physics_process(delta: float) -> void:
 	while not path.is_empty() and global_position.distance_to(path[0]) <= pathfinding_step_threshold:
 		path.remove_at(0)
 	if path.is_empty():
+		if body_anim.animation in [&"walk", &"walk_alert"]:
+			_play_animation(&"idle_alert" if is_instance_valid(target) else &"idle")
 		velocity = Vector2.ZERO
 		if idle_timer.is_stopped():
 			idle_timer.start()
 		return
 
+	if body_anim.animation in [&"idle", &"idle_alert"]:
+		_play_animation(&"walk_alert" if is_instance_valid(target) else &"walk")
 	var direction := global_position.direction_to(path[0])
 	var desired_speed := minf(max_speed, global_position.distance_to(path[0]) / delta)
 	velocity = velocity.move_toward(direction * desired_speed, speed * 60.0 * delta)
 	if absf(direction.x) > 0.1:
-		body_anim.flip_h = direction.x > 0
+		body_anim.flip_h = direction.x < 0
 	if move_and_slide() and global_position.distance_to(path[0]) > pathfinding_step_threshold:
 		path.clear()
 
