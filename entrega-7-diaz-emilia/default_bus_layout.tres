@@ -1,9 +1,33 @@
-[gd_resource type="AudioBusLayout" format=3]
+[gd_resource type="AudioBusLayout" load_steps=3 format=3]
+
+[sub_resource type="AudioEffectReverb" id="Reverb"]
+resource_name = "Reverb"
+room_size = 0.58
+damping = 0.66
+wet = 0.16
+
+[sub_resource type="AudioEffectCompressor" id="Compressor"]
+resource_name = "Compressor"
+threshold = -12.0
+ratio = 3.0
+attack_us = 500.0
+release_ms = 75.0
 
 [resource]
+bus/0/volume_db = -3.0
 bus/1/name = &"Música"
 bus/1/volume_db = -12.0
 bus/1/send = &"Master"
-bus/2/name = &"Efectos"
-bus/2/volume_db = -7.0
+bus/2/name = &"Ambiente"
+bus/2/volume_db = -19.0
 bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("Reverb")
+bus/2/effect/0/enabled = true
+bus/3/name = &"Efectos"
+bus/3/volume_db = -7.0
+bus/3/send = &"Master"
+bus/3/effect/0/effect = SubResource("Compressor")
+bus/3/effect/0/enabled = true
+bus/4/name = &"Interfaz"
+bus/4/volume_db = -13.0
+bus/4/send = &"Master"
